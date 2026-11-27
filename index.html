@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard tiếng Trung</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#68738a;--blue:#3867e8;--green:#16865b;--red:#d64c55;--line:#e4e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header small,.muted{color:var(--muted)}main{max-width:850px;margin:22px auto;padding:0 14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 8px 28px #1b2b4a0a}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:9px}
+.track{height:10px;background:#e9edf5;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:var(--blue);transition:width .2s}
+.flashcard{height:290px;max-width:620px;margin:22px auto 16px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#fff,#f5f8ff);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 8px 24px #23345b0d}
+.flashcard:focus-visible{outline:3px solid #9bb4ff;outline-offset:3px}
+.front-content,.back-content{width:100%}.hanzi{font-size:clamp(58px,13vw,88px);font-weight:700;line-height:1.25}.meaning{font-size:clamp(24px,6vw,34px);font-weight:650;margin-top:14px}.pinyin{font-size:24px;color:var(--blue);margin-top:8px}.hint{color:var(--muted);font-size:13px;margin-top:24px}
+.actions,.nav,.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:12px;padding:12px 17px;font-size:15px;font-weight:650;cursor:pointer;background:#edf1fa;color:var(--ink);touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9bb4ff;outline-offset:2px}
+.primary{background:var(--blue);color:#fff}.yes{background:#e2f5ed;color:#08734a}.no{background:#ffeaeb;color:#b72e3a}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-weight:650;font-size:14px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #d9dfeb;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}h2{font-size:17px;margin:0 0 14px}
+#message{min-height:22px;color:var(--green);font-size:14px;margin-top:8px}
+@media(max-width:600px){main{margin:14px auto}.panel{padding:14px}.flashcard{height:260px;margin:16px auto}.grid{grid-template-columns:1fr}.actions button{flex:1;min-width:115px}header{padding:13px 14px}}
+</style>
+</head>
+<body>
+<header><div><h1>📚 Flashcard tiếng Trung</h1><small>Mặt trước chỉ hiện chữ Hán · Lật thẻ để xem pinyin và nghĩa</small></div>
+<div class="row"><button id="exportKnown">Xuất Word: đã thuộc</button><button id="exportUnknown">Xuất Word: chưa thuộc</button></div></header>
+<main>
+<section class="panel">
+<div class="stats"><span id="counter">Thẻ 1/5</span><span id="counts">Đã thuộc: 0 · Chưa thuộc: 5</span></div>
+<div class="track"><div class="fill" id="progress"></div></div>
+<div id="card" class="flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem pinyin và nghĩa">
+ <div id="front" class="front-content"><div class="hanzi" id="frontHanzi">你好</div><div class="hint">Chạm vào thẻ hoặc nhấn Space để lật</div></div>
+ <div id="back" class="back-content" hidden><div class="hanzi" id="backHanzi">你好</div><div class="pinyin" id="backPinyin">nǐ hǎo</div><div class="meaning" id="backMeaning">Xin chào</div><div class="hint">Chạm vào thẻ để quay lại mặt trước</div></div>
+</div>
+<div class="actions"><button class="no" id="notKnown">← Chưa thuộc</button><button class="yes" id="known">Đã thuộc →</button></div>
+<div class="nav"><button id="prev">← Trước</button><button id="shuffle">Trộn thẻ</button><button id="next">Tiếp →</button></div>
+<p class="muted" style="text-align:center;font-size:13px;margin:12px 0 0">Điện thoại: vuốt trái = chưa thuộc, vuốt phải = đã thuộc. Máy tính: phím ← / → để đánh dấu, Space để lật thẻ.</p>
+</section>
+<section class="panel">
+<h2>➕ Thêm từ mới</h2>
+<div class="grid">
+<div class="field"><label for="word">Từ tiếng Trung</label><input id="word" placeholder="你好"></div>
+<div class="field"><label for="pinyin">Pinyin</label><input id="pinyin" placeholder="nǐ hǎo"></div>
+<div class="field" style="grid-column:1/-1"><label for="meaning">Nghĩa tiếng Việt</label><input id="meaning" placeholder="Xin chào"></div>
+</div>
+<div class="row" style="justify-content:flex-start"><button class="primary" id="addOne">Thêm 1 từ</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<div class="field"><label for="bulk">Thêm nhiều từ cùng lúc</label><textarea id="bulk" placeholder="Mỗi dòng: Tiếng Trung | Pinyin | Nghĩa tiếng Việt&#10;你好 | nǐ hǎo | Xin chào&#10;谢谢 | xièxie | Cảm ơn"></textarea><span class="muted" style="font-size:13px">Ngăn cách 3 cột bằng dấu | hoặc phím Tab.</span></div>
+<div class="row" style="justify-content:flex-start"><button class="primary" id="addBulk">Thêm danh sách</button><button id="resetStatus">Đặt lại trạng thái</button></div>
+<div id="message" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const starter=[
+ {word:"你好",pinyin:"nǐ hǎo",meaning:"Xin chào",known:false},
+ {word:"谢谢",pinyin:"xièxie",meaning:"Cảm ơn",known:false},
+ {word:"再见",pinyin:"zàijiàn",meaning:"Tạm biệt",known:false},
+ {word:"学习",pinyin:"xuéxí",meaning:"Học tập",known:false},
+ {word:"朋友",pinyin:"péngyou",meaning:"Bạn bè",known:false}
+];
+let words;try{const saved=JSON.parse(localStorage.getItem("zhFlashcards"));words=Array.isArray(saved)?saved:starter.slice()}catch(e){words=starter.slice()}
+let index=0,flipped=false;
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("zhFlashcards",JSON.stringify(words))}catch(e){say("Không thể lưu tự động trên trình duyệt này.")}}
+function say(s){$("message").textContent=s}
+function render(){
+ const total=words.length,k=words.filter(w=>w.known).length;
+ $("counter").textContent=total?`Thẻ ${index+1}/${total}`:"Chưa có thẻ";
+ $("counts").textContent=`Đã thuộc: ${k} · Chưa thuộc: ${total-k}`;
+ $("progress").style.width=total?(k/total*100)+"%":"0%";
+ $("front").hidden=flipped;$("back").hidden=!flipped;
+ if(!total){$("frontHanzi").textContent="Hãy thêm từ mới";$("backHanzi").textContent="";$("backPinyin").textContent="";$("backMeaning").textContent="";return}
+ index=(index+total)%total;const w=words[index];
+ $("frontHanzi").textContent=w.word;$("backHanzi").textContent=w.word;
+ $("backPinyin").textContent=w.pinyin||"Chưa có pinyin";$("backMeaning").textContent=w.meaning;
+ $("prev").disabled=total<2;$("next").disabled=total<2;
+}
+function flip(){if(words.length){flipped=!flipped;render()}}
+function mark(value){if(!words.length)return;words[index].known=value;save();index=(index+1)%words.length;flipped=false;render()}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",e=>{if(e.key==="Enter"||e.code==="Space"){e.preventDefault();flip()}});
+$("known").addEventListener("click",()=>mark(true));$("notKnown").addEventListener("click",()=>mark(false));
+$("next").addEventListener("click",()=>{if(words.length){index=(index+1)%words.length;flipped=false;render()}});
+$("prev").addEventListener("click",()=>{if(words.length){index=(index-1+words.length)%words.length;flipped=false;render()}});
+$("shuffle").addEventListener("click",()=>{for(let i=words.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]]}index=0;flipped=false;save();render()});
+document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.key==="ArrowLeft"){e.preventDefault();mark(false)}else if(e.key==="ArrowRight"){e.preventDefault();mark(true)}else if(e.code==="Space"&&document.activeElement!==$("card")){e.preventDefault();flip()}});
+let sx=0,sy=0;
+$("card").addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});
+$("card").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){e.preventDefault();mark(dx>0)}},{passive:false});
+$("addOne").addEventListener("click",()=>{const word=$("word").value.trim(),pinyin=$("pinyin").value.trim(),meaning=$("meaning").value.trim();if(!word||!meaning){say("Vui lòng nhập từ tiếng Trung và nghĩa tiếng Việt.");return}words.push({word,pinyin,meaning,known:false});save();index=words.length-1;flipped=false;render();$("word").value="";$("pinyin").value="";$("meaning").value="";say("Đã thêm từ mới.")});
+$("addBulk").addEventListener("click",()=>{const lines=$("bulk").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let added=0;for(const line of lines){const a=line.includes("|")?line.split("|"):line.split("\t");if(a.length>=3&&a[0].trim()&&a.slice(2).join(" ").trim()){words.push({word:a[0].trim(),pinyin:a[1].trim(),meaning:a.slice(2).join(" ").trim(),known:false});added++}}if(added){save();index=words.length-added;flipped=false;render();$("bulk").value="";say(`Đã thêm ${added} từ.`)}else say("Không tìm thấy dòng hợp lệ. Hãy nhập đủ 3 cột, ngăn cách bằng | hoặc Tab.")});
+$("resetStatus").addEventListener("click",()=>{if(confirm("Đặt tất cả từ về trạng thái chưa thuộc?")){words.forEach(w=>w.known=false);save();render();say("Đã đặt lại trạng thái.")}});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportDoc(known){const list=words.filter(w=>w.known===known),title=known?"ĐÃ THUỘC":"CHƯA THUỘC",rows=list.map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.word)}</td><td>${esc(w.pinyin)}</td><td>${esc(w.meaning)}</td></tr>`).join("");const doc=`<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Từ vựng tiếng Trung - ${title}</h1><p>Số từ: ${list.length}</p><table border="1" cellspacing="0" cellpadding="7"><tr><th>STT</th><th>Tiếng Trung</th><th>Pinyin</th><th>Nghĩa tiếng Việt</th></tr>${rows}</table></body></html>`;const blob=new Blob(["\ufeff",doc],{type:"application/msword"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=known?"tu-da-thuoc.doc":"tu-chua-thuoc.doc";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);say(`Đã xuất ${list.length} từ ${known?"đã thuộc":"chưa thuộc"}.`)}
+$("exportKnown").addEventListener("click",()=>exportDoc(true));$("exportUnknown").addEventListener("click",()=>exportDoc(false));
+render();
+</script>
+</body></html>

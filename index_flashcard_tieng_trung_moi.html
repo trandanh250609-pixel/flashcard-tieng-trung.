@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7ff">
+<title>Flashcard tiếng Trung</title>
+<style>
+:root{--blue:#3763e9;--ink:#172033;--muted:#68738a;--line:#e1e6f0;--bg:#f4f6fb;--green:#16845b;--red:#c43d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#fff;padding:18px 16px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:22px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px; padding-bottom:50px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 16px;box-shadow:0 5px 20px #1d2d5010}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,.filebtn{border:0;border-radius:13px;padding:12px 15px;font-size:15px;font-weight:650;background:#edf1ff;color:#20305b;cursor:pointer;min-height:46px}
+button.primary{background:var(--blue);color:white}button.good{background:#e5f6ee;color:#08734c}button.bad{background:#fff0f1;color:#b32d3b}button:disabled{opacity:.4}
+input,textarea,select{width:100%;border:1px solid #d8deea;border-radius:12px;padding:13px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+label{font-size:14px;font-weight:650;display:block;margin:12px 0 7px}
+.progress{height:9px;background:#e9edf5;border-radius:99px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.cardarea{touch-action:pan-y}
+.flashcard{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid #dfe5f4;border-radius:24px;background:linear-gradient(145deg,#fff,#f7f9ff);padding:25px;cursor:pointer;user-select:none}
+.chinese{font-size:clamp(42px,12vw,66px);font-weight:750;letter-spacing:2px}.hint{font-size:13px;color:var(--muted);margin-top:18px}.pinyin{font-size:22px;color:#365bd2;margin-top:16px}.meaning{font-size:21px;margin-top:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{min-height:54px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.sectiontitle{font-size:18px;font-weight:750;margin:0 0 12px}
+.wordlist{display:grid;gap:8px}.word{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px}.wordmain{flex:1;min-width:0}.wordzh{font-size:19px;font-weight:700}.wordmeta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.word button{padding:8px 11px;min-height:38px}
+details summary{font-weight:750;cursor:pointer;font-size:17px}
+.notice{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+.hidden{display:none!important}
+@media(min-width:600px){main{padding:24px}.panel{padding:20px}.flashcard{min-height:310px}}
+</style>
+</head>
+<body>
+<header><h1>📚 Flashcard tiếng Trung</h1><div class="sub">Chạm để lật thẻ · Vuốt để đánh dấu · Dữ liệu lưu trên thiết bị này</div></header>
+<main>
+<section class="panel">
+ <div class="row between"><div class="sectiontitle" style="margin:0">Ôn tập từ vựng</div><div class="stats"><span id="counter">0 / 0</span><span id="knownCount">Đã thuộc: 0</span></div></div>
+ <div class="progress"><div class="bar" id="progress"></div></div>
+ <div class="row" style="margin:10px 0 14px">
+  <select id="filter" aria-label="Lọc thẻ" style="flex:1"><option value="all">Tất cả từ</option><option value="unknown">Chưa thuộc</option><option value="known">Đã thuộc</option></select>
+  <button id="shuffle">Xáo trộn</button>
+ </div>
+ <div class="cardarea">
+  <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Chạm để lật thẻ">
+   <div class="chinese" id="front">你好</div>
+   <div class="hint" id="hint">Chạm vào thẻ để xem pinyin và nghĩa</div>
+   <div id="back" class="hidden"><div class="pinyin" id="pinyin"></div><div class="meaning" id="meaning"></div></div>
+  </div>
+ </div>
+ <div class="actions">
+  <button class="bad" id="unknown">← Chưa thuộc</button><button class="good" id="known">Đã thuộc →</button>
+ </div>
+ <div class="row between" style="margin-top:10px"><button id="prev">← Trước</button><button id="flip">Lật thẻ</button><button id="next">Tiếp →</button></div>
+ <p class="notice">iPhone: vuốt trái = chưa thuộc, vuốt phải = đã thuộc. Máy tính: ← chưa thuộc, → đã thuộc, Space lật thẻ.</p>
+</section>
+
+<section class="panel">
+ <details open><summary>＋ Thêm từ vựng</summary>
+  <label for="oneZh">Thêm một từ</label><input id="oneZh" placeholder="Tiếng Trung (ví dụ: 你好)">
+  <label for="onePy">Pinyin</label><input id="onePy" placeholder="nǐ hǎo">
+  <label for="oneVi">Nghĩa tiếng Việt</label><input id="oneVi" placeholder="Xin chào">
+  <button class="primary" id="addOne" style="width:100%;margin-top:12px">Thêm từ này</button>
+  <label for="bulk">Thêm nhiều từ cùng lúc</label>
+  <textarea id="bulk" placeholder="Mỗi dòng: Tiếng Trung | Pinyin | Nghĩa tiếng Việt&#10;你好 | nǐ hǎo | Xin chào&#10;谢谢 | xièxie | Cảm ơn"></textarea>
+  <div class="row"><button class="primary" id="addBulk" style="flex:1">Thêm danh sách</button><button id="resetStatus" style="flex:1">Đặt lại trạng thái</button></div>
+  <label for="wordFile">Nhập từ từ file Word (.docx) hoặc văn bản (.txt)</label>
+  <input id="wordFile" type="file" accept=".docx,.txt">
+  <button id="importFile" style="width:100%;margin-top:8px">Đọc file và thêm từ</button>
+  <p class="notice">File Word nên có mỗi dòng theo dạng: Tiếng Trung | Pinyin | Nghĩa tiếng Việt. Nếu nhập .docx, cần kết nối Internet để tải bộ đọc file.</p>
+  <div id="addMsg" class="notice" aria-live="polite"></div>
+ </details>
+</section>
+
+<section class="panel">
+ <div class="row between"><div class="sectiontitle" style="margin:0">Quản lý từ vựng</div><span class="small" id="totalWords">0 từ</span></div>
+ <input id="search" placeholder="Tìm từ tiếng Trung hoặc nghĩa..." style="margin:10px 0">
+ <div class="wordlist" id="wordList"></div>
+ <div class="row" style="margin-top:14px"><button class="bad" id="deleteAll" style="flex:1">🗑 Xóa toàn bộ từ</button></div>
+ <p class="notice">Xóa từng từ bằng nút Xóa bên cạnh. Xóa toàn bộ sẽ xóa cả danh sách trên thiết bị này và không thể hoàn tác.</p>
+</section>
+
+<section class="panel">
+ <div class="sectiontitle">Xuất file Word</div>
+ <p class="small">Tải danh sách từ đã thuộc hoặc chưa thuộc dưới dạng file Word có thể mở bằng Microsoft Word hoặc Pages.</p>
+ <div class="row"><button class="good" id="exportKnown" style="flex:1">Xuất từ đã thuộc</button><button class="bad" id="exportUnknown" style="flex:1">Xuất từ chưa thuộc</button></div>
+</section>
+</main>
+<script>
+(function(){
+const KEY='flashcard_tieng_trung_v3';
+let words=[];
+try{words=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(words))words=[];}catch(e){words=[];}
+let index=0,flipped=false,deck=[];
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(words));}catch(e){alert('Bộ nhớ trình duyệt đã đầy. Hãy xuất danh sách để sao lưu.');}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function makeDeck(){const f=$('filter').value;deck=words.map((w,i)=>i).filter(i=>f==='all'||(f==='known'?words[i].known:!words[i].known));if(index>=deck.length)index=Math.max(0,deck.length-1);render();}
+function current(){return deck.length?words[deck[index]]:null;}
+function render(){
+ const w=current(),known=words.filter(x=>x.known).length;
+ $('counter').textContent=deck.length?(index+1)+' / '+deck.length:'0 / 0';
+ $('knownCount').textContent='Đã thuộc: '+known;
+ $('progress').style.width=(words.length?known/words.length*100:0)+'%';
+ $('totalWords').textContent=words.length+' từ';
+ $('front').textContent=w?w.zh:'Chưa có từ';
+ $('hint').textContent=w?(flipped?'':'Chạm vào thẻ để xem pinyin và nghĩa'):'Hãy thêm từ vựng ở bên dưới';
+ $('back').classList.toggle('hidden',!flipped||!w);
+ $('pinyin').textContent=w?w.py:'';
+ $('meaning').textContent=w?w.vi:'';
+ $('prev').disabled=!deck.length||index===0;$('next').disabled=!deck.length||index>=deck.length-1;
+ $('known').disabled=!w;$('unknown').disabled=!w;$('flip').disabled=!w;
+ renderList();
+}
+function flip(){if(!current())return;flipped=!flipped;render();}
+function move(known){const w=current();if(!w)return;w.known=known;save();if(index<deck.length-1)index++;flipped=false;makeDeck();}
+function parseLines(text){const out=[];text.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line)return;let p=line.includes('|')?line.split('|'):line.split(/\t+/);if(p.length>=3){let [zh,py,...vi]=p;zh=zh.trim();py=py.trim();vi=vi.join(' ').trim();if(zh&&py&&vi)out.push({zh,py,vi,known:false,id:Date.now()+Math.random()});}});return out;}
+function add(items){let n=0;items.forEach(w=>{if(!words.some(x=>x.zh===w.zh&&x.py===w.py&&x.vi===w.vi)){words.push(w);n++;}});save();index=0;flipped=false;makeDeck();return n;}
+function renderList(){const q=$('search').value.trim().toLowerCase();const found=words.map((w,i)=>({...w,i})).filter(w=>(w.zh+' '+w.py+' '+w.vi).toLowerCase().includes(q));$('wordList').innerHTML=found.length?found.map(w=>`<div class="word"><div class="wordmain"><div class="wordzh">${esc(w.zh)} ${w.known?'✓':''}</div><div class="wordmeta">${esc(w.py)} · ${esc(w.vi)}</div></div><button class="bad" data-del="${w.i}">Xóa</button></div>`).join(''):'<div class="small">Không tìm thấy từ nào.</div>';}
+$('flashcard').addEventListener('click',flip);$('flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();flip();}});
+$('flip').onclick=flip;$('known').onclick=()=>move(true);$('unknown').onclick=()=>move(false);
+$('prev').onclick=()=>{index=Math.max(0,index-1);flipped=false;render();};$('next').onclick=()=>{index=Math.min(deck.length-1,index+1);flipped=false;render();};
+$('filter').onchange=()=>{index=0;flipped=false;makeDeck();};
+$('shuffle').onclick=()=>{deck.sort(()=>Math.random()-.5);index=0;flipped=false;render();};
+$('addOne').onclick=()=>{const zh=$('oneZh').value.trim(),py=$('onePy').value.trim(),vi=$('oneVi').value.trim();if(!zh||!py||!vi){$('addMsg').textContent='Hãy nhập đủ 3 ô.';return;}const n=add([{zh,py,vi,known:false,id:Date.now()}]);$('addMsg').textContent=n?'Đã thêm 1 từ.':'Từ này đã có trong danh sách.';$('oneZh').value=$('onePy').value=$('oneVi').value='';};
+$('addBulk').onclick=()=>{const a=parseLines($('bulk').value);if(!a.length){$('addMsg').textContent='Không tìm thấy dòng hợp lệ. Hãy nhập đủ 3 cột, ngăn cách bằng dấu | hoặc Tab.';return;}const n=add(a);$('addMsg').textContent=`Đã thêm ${n} từ mới (${a.length-n} từ trùng được bỏ qua).`;};
+$('resetStatus').onclick=()=>{if(!confirm('Đặt tất cả từ về trạng thái chưa thuộc?'))return;words.forEach(w=>w.known=false);save();index=0;makeDeck();$('addMsg').textContent='Đã đặt lại trạng thái tất cả từ.';};
+$('wordList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=Number(b.dataset.del);if(!Number.isInteger(i)||!words[i])return;if(!confirm('Xóa từ '+words[i].zh+'?'))return;words.splice(i,1);save();makeDeck();};
+$('search').oninput=renderList;
+$('deleteAll').onclick=()=>{if(!words.length){alert('Danh sách đang trống.');return;}if(!confirm('Bạn chắc chắn muốn xóa TOÀN BỘ '+words.length+' từ? Thao tác này không thể hoàn tác.'))return;if(!confirm('Xác nhận lần cuối: xóa sạch toàn bộ từ vựng?'))return;words=[];index=0;flipped=false;save();makeDeck();};
+function exportWord(list,name){if(!list.length){alert('Không có từ nào trong nhóm này.');return;}const rows=list.map(w=>`<tr><td>${esc(w.zh)}</td><td>${esc(w.py)}</td><td>${esc(w.vi)}</td></tr>`).join('');const doc=`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:8px;text-align:left}</style></head><body><h2>${name}</h2><table><tr><th>Tiếng Trung</th><th>Pinyin</th><th>Nghĩa tiếng Việt</th></tr>${rows}</table></body></html>`;const blob=new Blob(['\ufeff',doc],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
+$('exportKnown').onclick=()=>exportWord(words.filter(w=>w.known),'tu-da-thuoc');$('exportUnknown').onclick=()=>exportWord(words.filter(w=>!w.known),'tu-chua-thuoc');
+$('importFile').onclick=async()=>{const f=$('wordFile').files[0];if(!f){$('addMsg').textContent='Hãy chọn file .docx hoặc .txt trước.';return;}try{let text='';if(f.name.toLowerCase().endsWith('.txt'))text=await f.text();else if(f.name.toLowerCase().endsWith('.docx')){if(!window.mammoth){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}const ab=await f.arrayBuffer();const r=await mammoth.extractRawText({arrayBuffer:ab});text=r.value;}else throw new Error('Chỉ hỗ trợ .docx và .txt');const a=parseLines(text);if(!a.length)throw new Error('Không tìm thấy dòng đúng định dạng. Mỗi dòng cần 3 cột, ngăn cách bằng | hoặc Tab.');const n=add(a);$('addMsg').textContent=`Đã đọc ${a.length} dòng hợp lệ, thêm ${n} từ mới.`;}catch(e){$('addMsg').textContent='Không nhập được file: '+e.message;}};
+let startX=0,startY=0,tracking=false;
+$('flashcard').addEventListener('touchstart',e=>{if(e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;},{passive:true});
+$('flashcard').addEventListener('touchend',e=>{if(!tracking)return;tracking=false;const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){move(dx>0);}},{passive:true});
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();flip();}else if(e.key==='ArrowLeft')move(false);else if(e.key==='ArrowRight')move(true);});
+makeDeck();
+})();
+</script>
+</body></html>
